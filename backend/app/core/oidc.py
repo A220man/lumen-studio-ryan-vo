@@ -66,23 +66,47 @@ class OIDCFlow:
         code: str,
         code_verifier: str,
         redirect_uri: str,
+        nonce: str | None = None,
     ) -> dict[str, Any]:
         """Mock token exchange – returns a fake JWT with user info."""
         # Validate verifier (optional)
         if not self._code_verifiers.pop(code_verifier, None):
             raise ValueError("Invalid PKCE verifier")
 
+        # Build the id_token payload, optionally including the nonce claim
+        # for replay protection. In a real flow, the id_token would include
+        # the nonce claim from the original authorization request.
+        import json
+        id_token_payload = {
+            "sub": "demo-user",
+            "preferred_username": "demo-user",
+            "email": "demo@example.com",
+            "iat": int(time.time()),
+            "exp": int(time.time()) + 3600,
+        }
+        if nonce:
+            id_token_payload["nonce"] = nonce
+
+        # Encode the id_token as a mock JWT (without real signature for demo)
+        import base64
+        header_b64 = base64.urlsafe_b64encode(
+            json.dumps({"alg": "HS256", "typ": "JWT"}, separators=(",", ":")).encode()
+        ).rstrip(b"=").decode()
+        payload_b64 = base64.urlsafe_b64encode(
+            json.dumps(id_token_payload, separators=(",", ":")).encode()
+        ).rstrip(b"=").decode()
+        id_token = f"{header_b64}.{payload_b64}.fake"
+
         # Return a minimal OpenID Connect token response.
-        # In a real flow, the id_token would include the nonce claim.
-        # For the mock, we embed a nonce claim in the id_token payload.
         return {
             "access_token": "fake_access_token_" + secrets.token_hex(8),
             "token_type": "Bearer",
             "expires_in": 3600,
             "refresh_token": "fake_refresh_token_" + secrets.token_hex(8),
             "scope": "openid email",
-            "id_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjMwMDA6YWRtaW4iLCJuYW1lIjoiQWRtaW4gVXNlciIsImFzb2MiOiJ2aWV3ZXIiLCJpYXQiOjE2OTk5OTIwMDAsImV4cCI6MTcwMDA1NTYwMH0.fake_signature",
+            "id_token": id_token,
         }
+
 
     def create_session_token_from_oidc(
         self, oidc_token: dict[str, Any], user_id: str = "demo-user", role: str = "viewer"

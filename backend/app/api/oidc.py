@@ -70,7 +70,7 @@ async def oidc_callback(
     # In a real implementation, we would POST to Keycloak's token endpoint.
     # For demo mode, exchange the code for a mock token response.
     # This will pop the code_verifier internally.
-    token_data = oidc.exchange_code_for_tokens(code, session_code_verifier, str(request.url))
+    token_data = oidc.exchange_code_for_tokens(code, session_code_verifier, str(request.url), nonce=nonce)
 
     # Build the id_token payload and create a session token
     # The id_token is a JWT; decode its payload to get claims
@@ -80,6 +80,16 @@ async def oidc_callback(
         id_token_payload = _decode_jwt_payload(id_token)
     except Exception:
         id_token_payload = {}
+
+    # Verify the nonce claim in the id_token matches the request nonce
+    # for replay protection (OpenID Core spec requirement)
+    if nonce is not None:
+        token_nonce = id_token_payload.get("nonce")
+        if token_nonce != nonce:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Nonce mismatch between request and id_token",
+            )
 
     # Extract claims from the id_token
     sub = id_token_payload.get("sub", "unknown")
