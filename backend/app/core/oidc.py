@@ -83,6 +83,8 @@ class OIDCFlow:
             "email": "demo@example.com",
             "iat": int(time.time()),
             "exp": int(time.time()) + 3600,
+            "iss": "lumen-studio",
+            "aud": "account",        # Keycloak audience
         }
         if nonce:
             id_token_payload["nonce"] = nonce
