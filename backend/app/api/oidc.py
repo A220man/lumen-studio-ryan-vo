@@ -91,6 +91,20 @@ async def oidc_callback(
                 detail="Nonce mismatch between request and id_token",
             )
 
+    # Verify issuer claim in id_token
+    if id_token_payload.get("iss") != "lumen-studio":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid issuer in id_token",
+        )
+
+    # Verify audience claim in id_token
+    if id_token_payload.get("aud") != "account":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid audience in id_token",
+        )
+
     # Extract claims from the id_token
     sub = id_token_payload.get("sub", "unknown")
     preferred_username = id_token_payload.get("preferred_username", sub)
