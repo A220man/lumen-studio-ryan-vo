@@ -23,7 +23,7 @@ from ..models.schemas import (
     VtableRead,
 )
 from ..services.vtable_resolver import VtableResolver
-from .dependencies import CurrentUser, get_current_user
+from .dependencies import CurrentUser, get_current_user, require_viewer, require_analyst, require_admin
 
 router = APIRouter(prefix="/api/v1", tags=["resolver"])
 
@@ -83,11 +83,14 @@ def create_vtable(
 @router.get("/vtables", response_model=list[VtableRead])
 def list_vtables(
     db: Annotated[Database, Depends(get_db)],
-    user: Annotated[CurrentUser, Depends(get_current_user)],
+    user: Annotated[CurrentUser, Depends(require_viewer)],
     skip: int = Query(default=0, ge=0),
     limit: int = Query(default=50, ge=1, le=200),
 ) -> list[VtableRead]:
-    """List vtable definitions with pagination."""
+    """List vtable definitions with pagination.
+
+    Requires viewer role or above.
+    """
     rows = db.query(
         "SELECT * FROM vtables ORDER BY id DESC LIMIT ? OFFSET ?",
         (limit, skip),
@@ -115,7 +118,7 @@ def get_vtable(
 def delete_vetable(
     vtable_id: Annotated[int, Path(gt=0)],
     db: Annotated[Database, Depends(get_db)],
-    user: Annotated[CurrentUser, Depends(get_current_user)],
+    user: Annotated[CurrentUser, Depends(require_admin)],
 ) -> Response:
     """Delete a vtable definition (cascades to its resolutions)."""
     cursor = db.execute("DELETE FROM vtables WHERE id = ?", (vtable_id,))
@@ -211,11 +214,14 @@ def create_resolution(
 @router.get("/resolutions", response_model=list[ResolutionSummary])
 def list_resolutions(
     db: Annotated[Database, Depends(get_db)],
-    user: Annotated[CurrentUser, Depends(get_current_user)],
+    user: Annotated[CurrentUser, Depends(require_viewer)],
     skip: int = Query(default=0, ge=0),
     limit: int = Query(default=50, ge=1, le=200),
 ) -> list[ResolutionSummary]:
-    """List past resolution summaries with pagination."""
+    """List past resolution summaries with pagination.
+
+    Requires viewer role or above.
+    """
     rows = db.query(
         "SELECT r.id, r.vtable_id, v.name as vtable_name, r.created_at, "
         "COUNT(*) as match_count "
