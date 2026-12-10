@@ -112,6 +112,14 @@ async def oidc_callback(
 
     # Determine role from OIDC claims or default to viewer
     role = id_token_payload.get("role", "viewer")
+    # Validate RBAC role claim
+    allowed_roles = {"viewer", "analyst", "admin"}
+    role_claim = id_token_payload.get("role")
+    if role_claim not in allowed_roles:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid role claim: expected one of {allowed_roles}, got {role_claim}",
+        )
 
     # Create session token from OIDC claims
     session_token = create_session_token({

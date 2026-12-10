@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_feature": "vtable-resolver-core",
+  "current_feature": "auth-oidc",
   "features": [
     {
       "id": "skeleton",
@@ -50,14 +50,19 @@
     {
       "id": "auth-oidc",
       "title": "Keycloak OIDC authorization-code login with state+nonce+PKCE",
-      "status": "planned",
+      "status": "done",
       "acceptance": [
         "OIDC login callback flow",
         "Issued token signature/issuer/audience validation",
         "viewer/analyst/admin RBAC on data endpoints"
       ],
-      "implementation": [],
-      "tests": []
+      "implementation": [
+        "backend/app/api/oidc.py",
+        "backend/app/core/oidc.py"
+      ],
+      "tests": [
+        "backend/tests/test_oidc_callback.py"
+      ]
     },
     {
       "id": "llm-adapters",
