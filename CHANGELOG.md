@@ -1,8 +1,34 @@
 # Changelog
 
+## 1.12.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
 ## 1.11.0 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.
+
+### Added (this checkpoint)
+- Keycloak OIDC authorization-code login with state+nonce+PKCE
+  (`auth-oidc` feature)
+- OIDC callback endpoint (`GET /api/v1/oidc/callback`) with:
+  - State parameter validation (single-use, CSRF protection)
+  - PKCE code verifier validation (consumed after use)
+  - Nonce replay protection (single-use)
+  - Issuer and audience claim validation (`iss` = "lumen-studio",
+    `aud` = "account")
+  - RBAC role claim validation (allowed: viewer, analyst, admin)
+- Token response with access_token, id_token, session_token
+- RBAC role extraction and validation on data endpoints
+- Test coverage: 5 tests in `backend/tests/test_oidc_callback.py`
+
+### Fixed
+- Role claim validation in OIDC callback prevents invalid role values
+
+### Changed
+- Updated `test_oidc_callback_nonce_in_id_token` to also verify nonce
+  absence handling
+- Enhanced `OIDCFlow.exchange_code_for_tokens` role claim support
 
 ## 1.10.0 — work-in-progress checkpoint
 

@@ -4,7 +4,7 @@ Each round completes one feature or repair. Future items are planned, not implem
 
 ## Current round
 
-vtable-resolver-core
+auth-oidc
 
 ## Roadmap
 
@@ -37,12 +37,16 @@ Tests: `backend/tests/test_vtable_resolver.py`, `backend/tests/test_api.py`, `fr
 
 ### auth-oidc — Keycloak OIDC authorization-code login with state+nonce+PKCE
 
-Status: planned
+Status: done
 
 Acceptance:
 - OIDC login callback flow
 - Issued token signature/issuer/audience validation
 - viewer/analyst/admin RBAC on data endpoints
+
+Implementation: `backend/app/api/oidc.py`, `backend/app/core/oidc.py`
+
+Tests: `backend/tests/test_oidc_callback.py`
 
 ### llm-adapters — Multi-provider LLM adapter for opt-in advisory explanations
 
