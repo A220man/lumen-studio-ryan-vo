@@ -50,12 +50,16 @@ Tests: `backend/tests/test_oidc_callback.py`
 
 ### llm-adapters — Multi-provider LLM adapter for opt-in advisory explanations
 
-Status: planned
+Status: in_progress
 
 Acceptance:
 - OpenAI-compatible
 - Anthropic messages
 - Gemini generateContent adapters with redacted errors
+
+Implementation: `backend/app/services/llm_adapter.py`
+
+Tests: `backend/tests/test_llm_adapter.py`
 
 ### dockerize — Dockerfiles, dockerignore, nonroot compose.yaml with Keycloak
 

@@ -67,14 +67,18 @@
     {
       "id": "llm-adapters",
       "title": "Multi-provider LLM adapter for opt-in advisory explanations",
-      "status": "planned",
+      "status": "in_progress",
       "acceptance": [
         "OpenAI-compatible",
         "Anthropic messages",
         "Gemini generateContent adapters with redacted errors"
       ],
-      "implementation": [],
-      "tests": []
+      "implementation": [
+        "backend/app/services/llm_adapter.py"
+      ],
+      "tests": [
+        "backend/tests/test_llm_adapter.py"
+      ]
     },
     {
       "id": "dockerize",
