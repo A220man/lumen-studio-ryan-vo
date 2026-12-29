@@ -34,14 +34,17 @@ def _is_demo_mode() -> bool:
 
 def _client() -> "openai.OpenAI":
     """Return an OpenAI client configured for the current settings."""
+    # If API key is configured, use real API regardless of demo mode
+    api_key = getattr(settings, "llm_api_key", None)
+    if api_key:
+        base_url = getattr(settings, "llm_base_url", None)
+        return openai.OpenAI(api_key=api_key, base_url=base_url)
     if _is_demo_mode():
         # In demo mode we still construct a client but will short-circuit
         # actual API calls. The client is used for schema validation only.
         return openai.OpenAI(api_key="demo-key")
-    # Production: use the configured LLM API key / base URL
-    api_key = settings.llm_api_key or "sk-demo"
-    base_url = settings.llm_base_url
-    return openai.OpenAI(api_key=api_key, base_url=base_url)
+    # No API key and not demo mode: fallback to demo-key
+    return openai.OpenAI(api_key="sk-demo")
 
 
 def redact_error(error: Exception) -> str:
